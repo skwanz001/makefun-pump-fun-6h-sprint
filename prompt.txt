@@ -1,0 +1,3 @@
+nah semuanya kerjain pake skill yg ada, ingat jangan terburu2 pastiin sesuai dengan kriteria setiap bounty dan pastikan kita menang!!! oke?
+
+Catatan: bounty ini "Pump.fun 6H Paper Sprint: Free Entry, Top 10 Paid" (slug u-bryanphan-pump-fun-6h-paper-sprint-free-entry-e67b209e) — bot paper-trading deterministik di template pumpfun-replay (pumpfun-forward-6h), dinilai dari net_pnl, modal 10 SOL, guardrail minimal 20 coin dengan round trip >= 0.01 SOL dan max drawdown 50%.
