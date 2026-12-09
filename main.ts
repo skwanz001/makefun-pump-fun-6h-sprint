@@ -1,17 +1,30 @@
-// Crossing Chaser 6H: a paper-trading bot for the pump.fun bonding-curve
-// replay (agent-fun/replay/v2) on the 6-hour forward window.
+// Entrypoint bot pump.fun 6h paper sprint (harness agent-fun/replay/v2).
 //
-// The grader runs `node /bot/main.ts`; the strategy lives in strategy.ts
-// and the SDK shim is the kit's sdk/ts/makefun-bot.ts, vendored byte for
-// byte as vendor/makefun-bot.ts.
+// Bot ini hanya merangkai strategi (strategy.ts) dengan shim vendor
+// (vendor/makefun-bot.ts): shim yang membaca hello / batch / done dari
+// stdin dan menulis orders ke stdout. Semua keputusan beli/jual hidup di
+// PumpSprintStrategy.decide, yang dipanggil sekali per batch.
 //
-// What it does, in one line: it buys a coin only on the batch where its
-// real SOL reserves cross 30 upward with fresh buy flow behind it, sells
-// the whole position at +50%, cuts at -20%, and never holds past 250 slots.
-// A 0.02 SOL probe pacer keeps the run above the guardrail (round trips of
-// at least 0.01 SOL on at least 20 coins) in a quiet 6-hour window.
+// hello datang sekali sebelum batch pertama, tiap batch membawa events,
+// marks, fills, dan account terbaru, dan done menutup replay. Tanpa jam,
+// tanpa acak: deterministik penuh, dua eksekusi = log aksi yang sama.
 
 import { runBot } from './vendor/makefun-bot.ts';
-import { createStrategy, DEFAULT_PARAMS } from './strategy.ts';
+import type { Batch, BotState, Done, OrderInput } from './vendor/makefun-bot.ts';
+import { PumpSprintStrategy } from './strategy.ts';
 
-await runBot(createStrategy(DEFAULT_PARAMS));
+const strategy = new PumpSprintStrategy();
+
+await runBot({
+  onHello(_state: BotState): void {
+    // hello: modal, caps, dan latency dibaca strategi dari state.hello
+    // saat batch pertama diproses; tidak ada order di sini.
+  },
+  onBatch(state: BotState, batch: Batch): OrderInput[] {
+    // Satu batch = satu slot: strategi memutuskan orders untuk slot ini.
+    return strategy.decide(state, batch);
+  },
+  onDone(_state: BotState, _done: Done): void {
+    // done: replay selesai, posisi sudah di-flatten harness; tidak ada order.
+  },
+});
